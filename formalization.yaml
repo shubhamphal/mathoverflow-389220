@@ -1,0 +1,120 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Complete Metric Topological Fields with a Dense Algebraically Closed Subfield (MathOverflow 389220)"
+  description: >-
+    Unconditional, universe-polymorphic Lean 4 negative resolution of
+    MathOverflow question 389220 (Gerald Edgar, April 3, 2021) and its
+    accompanying additive-uniformity formulation (Uri Bader), complemented by
+    three sharp positive converses and a self-contained AMS LaTeX paper in
+    paper/mathoverflow_389220.tex. Constructs for every prime p and every type
+    universe u a Polish, complete, unital, non-archimedean submultiplicatively
+    normed topological field F_p : Type u of characteristic p with a nonzero
+    topologically nilpotent element s and a countable, algebraically closed,
+    topologically dense subfield F_{1, p}, such that F_p is separably closed yet
+    imperfect (hence not algebraically closed), its p-th power subfield is
+    proper and dense, and F_p contains an infinite sequence (z_m) with each
+    X^p - z_m irreducible over F_p and linearly independent modulo F_p^p over
+    F_p^p (Mathoverflow389220.exists_polish_normed_counterexample and
+    Mathoverflow389220.not_mathoverflow_389220). Also proves algebraic closure
+    for arbitrary-rank Krull valuations in all characteristics
+    (Mathoverflow389220.isAlgClosed_of_dense_krullValuation), perfection for
+    p-power-multiplicative translation-invariant metrics
+    (Mathoverflow389220.perfectField_of_dense_powMulNorm), and algebraic closure
+    of all characteristic-zero weighted subfield-distance fields
+    (Mathoverflow389220.weightedSubfield_isAlgClosed_of_charZero).
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.AC", "math.GN", "math.FA", "math.NT"]
+  msc2020: ["12J10", "12J25", "12F15", "13J10", "46S10", "54E50"]
+
+sources:
+  - title: "Complete Metric Topological Fields with a Dense Algebraically Closed Subfield"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_389220.tex"
+    relationship: "other"
+    note: "Complete, self-contained unconditional negative resolution of MathOverflow question 389220 in every prime characteristic p via weighted subfield-distance Polish non-archimedean normed fields inside the completed algebraic closure of F_p(v_0, v_1, ...)((s)), together with arbitrary-rank Krull valuation, p-power-multiplicative, and characteristic-zero positive converses, accompanied by paper/mathoverflow_389220.tex and paper/mathoverflow_389220.pdf."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Metric completion of an algebraically closed field is algebraically closed?"
+    contributors:
+      - name: "Gerald Edgar"
+        role: "problem-proposer"
+    id: "https://mathoverflow.net/questions/389220"
+    type: "web post"
+    location: "https://mathoverflow.net/questions/389220"
+    relationship: "background"
+    note: "Original MathOverflow question 389220 posed by Gerald Edgar (https://mathoverflow.net/users/454/gerald-edgar) on April 3, 2021 (edited April 5, 2021), with clarifying comments including translation-invariance and Uri Bader's additive-uniformity formulation, asking whether a complete metric topological field containing a topologically dense algebraically closed subfield must itself be algebraically closed."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+
+environment:
+  language: "lean4"
+  language_version: "leanprover/lean4:v4.35.0-rc2"
+  build_command: "lake build"
+  dependencies:
+    - name: "mathlib"
+      url: "https://github.com/leanprover-community/mathlib4"
+      version: "v4.35.0-rc2"
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system constructing the weighted subfield-distance Polish non-archimedean normed topological fields F_p over every prime p, proving separable closure, residue-transcendence distance bounds, infinite degree of imperfection, and all three positive converses in Mathoverflow389220.lean, and executing independent referee and comparator verification and companion AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 2 hours end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from MathOverflow question 389220 (Gerald Edgar, 2021); formalized in a single 3,922-line universe-polymorphic module over 10 selective non-deprecated Mathlib imports without sorry, custom axioms, computational reflection, or heartbeat overrides."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents discovered and formalized the proof in Mathoverflow389220.lean and authored paper/mathoverflow_389220.tex."
+
+fidelity:
+  divergences: "none known"
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel and official comparator against a 79-line pure-Mathlib Challenge.lean across all five universe-polymorphic exported theorems (zero sorry, zero computational reflection, zero heartbeat overrides, strictly standard axioms propext, Classical.choice, Quot.sound), verbatim statement-fidelity and non-vacuity audit against MathOverflow question 389220, independent verification of all filtration exponent scales across primes p >= 2, and programmatic declaration and line-number alignment check against paper/mathoverflow_389220.tex."
+
+alignment:
+  namespace: "Mathoverflow389220"
+  statements:
+    - source: "Theorem 1.1 (paper/mathoverflow_389220.tex); Polish non-archimedean normed counterexample F_p in every prime characteristic p and every universe u"
+      lean: "Mathoverflow389220.exists_polish_normed_counterexample"
+      module: "Mathoverflow389220"
+      status: "proved"
+      note: "Constructs for every prime p and universe u a Polish complete unital non-archimedean submultiplicatively normed topological field F : Type u of char p with a nonzero topologically nilpotent element s and a countable dense algebraically closed subfield F_1, such that F is separably closed yet imperfect (not algebraically closed), has proper dense p-th power subfield, and has infinite degree of imperfection [F : F^p] = infinity."
+    - source: "Corollary 1.2 (paper/mathoverflow_389220.tex); unconditional universe-polymorphic negative resolution of MathOverflow question 389220 (Gerald Edgar, 2021)"
+      lean: "Mathoverflow389220.not_mathoverflow_389220"
+      module: "Mathoverflow389220"
+      status: "proved"
+      note: "Disproves in every type universe u the statement that every complete topological field with a translation-invariant metric and a dense algebraically closed subfield is algebraically closed (a fortiori also without translation invariance)."
+    - source: "Theorem 1.3 (paper/mathoverflow_389220.tex); positive converse for arbitrary-rank Krull valuations in arbitrary characteristic"
+      lean: "Mathoverflow389220.isAlgClosed_of_dense_krullValuation"
+      module: "Mathoverflow389220"
+      status: "proved"
+      note: "Proves across all universes u, v and all characteristics that every complete first-countable uniform additive-group field whose topology at 0 is generated by open balls of a Krull valuation v : Valuation F Gamma_0 and which contains a dense algebraically closed subfield is algebraically closed."
+    - source: "Theorem 1.4 (paper/mathoverflow_389220.tex); positive converse for p-power-multiplicative translation-invariant metrics in prime characteristic p"
+      lean: "Mathoverflow389220.perfectField_of_dense_powMulNorm"
+      module: "Mathoverflow389220"
+      status: "proved"
+      note: "Proves in every universe u that any complete translation-invariant metric topological field of prime char p satisfying dist (x^p) 0 = (dist x 0)^p with a dense perfect subfield is perfect."
+    - source: "Theorem 1.5 (paper/mathoverflow_389220.tex); characteristic-zero algebraic closure of general weighted subfield-distance fields"
+      lean: "Mathoverflow389220.weightedSubfield_isAlgClosed_of_charZero"
+      module: "Mathoverflow389220"
+      status: "proved"
+      note: "Proves in every universe u that for any complete ultrametric algebraically closed field C of characteristic zero, any monotone chain of algebraically closed subfields A_n, and any monotone weights W_n >= 1, the weighted subfield-distance field {x | W_n dist(x, A_n) -> 0} is a complete unital non-archimedean normed topological field with a dense algebraically closed subfield and is always algebraically closed."

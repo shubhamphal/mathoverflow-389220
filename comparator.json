@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow389220.exists_polish_normed_counterexample",
+    "Mathoverflow389220.not_mathoverflow_389220",
+    "Mathoverflow389220.isAlgClosed_of_dense_krullValuation",
+    "Mathoverflow389220.perfectField_of_dense_powMulNorm",
+    "Mathoverflow389220.weightedSubfield_isAlgClosed_of_charZero"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

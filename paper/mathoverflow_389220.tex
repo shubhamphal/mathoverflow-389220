@@ -1,0 +1,919 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\setlist[enumerate]{leftmargin=2.2em,itemsep=2pt,topsep=4pt}
+\setlist[itemize]{leftmargin=1.8em,itemsep=2pt,topsep=4pt}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\leandecl}[1]{\texttt{#1}}
+
+\title[Complete Metric Fields with a Dense Algebraically Closed Subfield]{Complete Metric Topological Fields with a Dense Algebraically Closed Subfield}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 12J10, 12J25; Secondary 12F15, 13J10, 46S10, 54E50}
+\keywords{Topological field, complete metric field, Polish field, algebraically closed field, separably closed imperfect field, non-archimedean Banach field, spectral norm, Krull valuation}
+
+\begin{document}
+
+\begin{abstract}
+We answer in the negative a 2021 question of Gerald Edgar (MathOverflow question~389220) asking whether a complete topological field equipped with a translation-invariant metric and containing a topologically dense algebraically closed subfield must itself be algebraically closed, along with the accompanying question of Uri Bader on topological fields complete in their additive-group uniformity. For every prime $p$, we construct a Polish (complete and separable) topological field $F_p$ of characteristic $p$ whose topology is induced by a unital, submultiplicative, non-archimedean ring norm $\|\cdot\|$ (with translation-invariant ultrametric $d(x, y) = \|x - y\|$ and a nonzero topologically nilpotent element $s$ with $\|s^n\| = 2^{-n}$) and which contains a countable, algebraically closed, topologically dense subfield $F_{1, p}$, such that $F_p$ is separably closed yet imperfect, and hence not algebraically closed. The $p$-th power subfield $F_p^p$ is proper and dense in $F_p$, and $F_p$ contains a sequence $(z_m)_{m \ge 0}$ such that every $X^p - z_m \in F_p[X]$ is irreducible over $F_p$ with no root in $F_p$ and $(z_m)_{m \ge 0}$ is linearly independent modulo $F_p^p$ over $F_p^p$, so $[F_p : F_p^p] = \infty$. The construction realizes $F_p$ inside the completed algebraic closure $C_p$ of $\mathbb{F}_p(v_0, v_1, \dots)((s))$ as $\{x \in C_p : \lim_{N \to \infty} W_N \delta_N(x) = 0\}$, where $\delta_N(x) = \inf_{a \in A_N} |x - a|$ measures distance to the relative algebraic closure $A_N$ of $\mathbb{F}_p(s, v_0, \dots, v_{N - 1})$ and $W_N = 2^{(p + 1)(N + 1)^2}$. We also prove three sharp positive converses: (1)~for arbitrary-rank Krull valuations in all characteristics; (2)~for $p$-power-multiplicative translation-invariant metrics in characteristic~$p$; and (3)~for all characteristic-zero weighted subfield-distance fields. Every result is formally verified in Lean~4 over Mathlib in every type universe using only the standard foundational axioms.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The problem and historical background}
+
+A foundational theorem of non-archimedean analysis, originating in the work of K\"ursch\'ak
+\cite{Kur13} and Ostrowski \cite{Ost17} (see also Bosch, G\"untzer, and Remmert \cite[Section 3.4.1]{BGR84}
+and Warner \cite{War89}), asserts that the completion of an algebraically closed field with respect
+to a nontrivial absolute value is again algebraically closed; the classical archetype is the
+field $\mathbb{C}_p$, obtained by completing an algebraic closure of $\mathbb{Q}_p$. Because
+the completion of a general metric topological field with respect to its additive uniformity
+need not even be a field (for instance, the completion of a field under the supremum of two
+independent absolute values acquires zero divisors \cite{War89}), Edgar \cite{Edg21} formulated the
+general topological-field question directly in terms of a dense subfield:
+
+\begin{quote}
+\textbf{Problem} (Edgar~\cite{Edg21})\textbf{.} \emph{Let $F$ be a complete topological field whose topology is induced by a translation-invariant metric $d$ (so that the metric uniformity coincides with the additive-group uniformity of $F$). Suppose that $F_1 \subseteq F$ is an algebraically closed subfield that is topologically dense in $F$. Must $F$ itself be algebraically closed?}
+\end{quote}
+
+In the discussion on \cite{Edg21}, Moret-Bailly noted the necessity of compatibility between the
+metric and the additive uniformity, and Bader observed the trivial incomplete counterexample
+$\overline{\mathbb{Q}} \subset \overline{\mathbb{Q}}(\pi) \subset \mathbb{C}$, formulated the
+analogous problem for arbitrary topological fields complete with respect to their additive
+uniformity, and highlighted the connection with the existence of non-classical Polish field
+topologies such as Edgar's higher-rank Hahn-series example \cite{Edg16}. Beyond valuation theory,
+complete metrizable field topologies outside the class of $V$-topologies of Prestel and Ziegler
+\cite{PZ78} have been constructed by Mutylin \cite{Mut68a,Mut68b} (both locally bounded and non-locally
+bounded) and, in the setting of non-uniform commutative non-archimedean Banach fields over
+discretely valued fields, by Kedlaya \cite[Example 2.15]{Ked18}. None of those constructions
+contains a dense algebraically closed subfield: for instance, Kedlaya's variable-filtered
+completion is built on a purely transcendental extension $K(T_1, T_2, \dots)$, whereas
+replacing rational functions by algebraic closures destroys first-order derivations in
+positive characteristic because every element of an algebraically closed field of
+characteristic $p$ is a $p$-th power.
+
+\subsection{Main results}
+
+We resolve Edgar's problem \cite{Edg21} (and Bader's additive-uniformity formulation on \cite{Edg21}) in
+the negative, even under the simultaneous additional requirements that $F$ be Polish (separable
+and completely metrizable), locally bounded with a nonzero topologically nilpotent element, and
+topologized by a unital submultiplicative non-archimedean ring norm.
+
+\begin{theorem}[Polish non-archimedean normed counterexamples]\label{thm:main-counterexample}
+For every prime number $p$, there exist a field $F_p$ of characteristic $p$, a function
+$\|\cdot\| : F_p \to \mathbb{R}_{\ge 0}$, a subfield $F_{1, p} \subseteq F_p$, an element
+$s \in F_p \setminus \{0\}$, and a sequence $(z_m)_{m \ge 0}$ in $F_p$ with the following
+properties:
+
+\begin{enumerate}
+\item \textup{(Unital submultiplicative ultrametric ring norm and Polish field topology.)} For all
+$x, y \in F_p$, $\|x\| = 0 \iff x = 0$, $\|-x\| = \|x\|$,
+$\|x + y\| \le \max(\|x\|, \|y\|)$, $\|x y\| \le \|x\| \, \|y\|$, and $\|1\| = 1$. The
+translation-invariant ultrametric $d(x, y) = \|x - y\|$ makes $F_p$ a complete, separable
+(hence Polish) topological field (addition, negation, and multiplication are continuous,
+and inversion $x \mapsto x^{-1}$ is continuous on $F_p \setminus \{0\}$), with
+$\lim_{n \to \infty} s^n = 0$.
+\item \textup{(Countable dense algebraically closed subfield.)} The subfield $F_{1, p}$ is countable,
+algebraically closed, and topologically dense in $(F_p, d)$.
+\item \textup{(Separable closure.)} The field $F_p$ is separably closed: every separable polynomial in
+$F_p[X]$ splits into linear factors over $F_p$.
+\item \textup{(Infinite imperfection and failure of algebraic closure.)} For every $m \ge 0$, the element
+$z_m$ has no $p$-th root in $F_p$ and the polynomial $X^p - z_m \in F_p[X]$ is irreducible
+over $F_p$. Moreover, for every finite subset $T \subset \mathbb{N}$, every family
+$(c_m)_{m \in T}$ in $F_p$, and every $c_0 \in F_p$,
+   \[
+\sum_{m \in T} c_m^p z_m = c_0^p \implies c_m = 0 \quad \text{for all } m \in T.
+\]
+In particular, $[F_p : F_p^p] = \infty$, $F_p$ is neither perfect nor algebraically closed,
+and the $p$-th power subfield $F_p^p$ is a proper topologically dense subfield of $F_p$
+(so the Frobenius endomorphism $x \mapsto x^p$ of $F_p$ is continuous and injective with
+dense proper image, hence not an open embedding onto its image).
+\end{enumerate}
+\end{theorem}
+Specializing Theorem~\ref{thm:main-counterexample} to $p = 2$ (and lifting isometrically to an arbitrary type universe)
+immediately yields the negative answer to Edgar's question.
+
+\begin{corollary}[Negative resolution of MathOverflow question~389220]\label{cor:mo389220}
+There exists a
+complete topological field $F$ equipped with a translation-invariant metric $d$ and a
+topologically dense algebraically closed subfield $F_1 \subseteq F$ such that $F$ is not
+algebraically closed.
+
+\end{corollary}
+Recall that a classical theorem of valuation theory asserts that every complete separably
+closed non-trivially valued field is already algebraically closed \cite{BGR84}. Theorem~\ref{thm:main-counterexample} shows
+that this implication fails as soon as multiplicativity of the ultrametric norm is relaxed to
+submultiplicativity, even in the presence of a countable dense algebraically closed subfield
+and a nonzero topologically nilpotent element (which makes $F_p$ a non-uniform commutative
+Banach field over the complete discretely valued field $\mathbb{F}_p((s))$ in the sense of
+Kedlaya \cite{Ked18}).
+
+To pinpoint the exact algebraic and topological boundary of Corollary~\ref{cor:mo389220}, we establish three
+positive converses.
+
+\begin{theorem}[Positive converse for arbitrary-rank Krull valuations]\label{thm:krull}
+Let $F$ be a field
+of arbitrary characteristic carrying a complete, first-countable, Hausdorff uniform
+additive-group topology whose neighborhoods of $0$ are generated by the open valuation balls
+$\{x \in F : v(x) < \gamma\}$ ($\gamma \in \Gamma_0 \setminus \{0\}$) of a Krull valuation
+$v : F \to \Gamma_0$ into a linearly ordered commutative group with zero $\Gamma_0$ of
+arbitrary rank. If $F_1 \subseteq F$ is a dense algebraically closed subfield, then $F$ is
+algebraically closed.
+
+\end{theorem}
+Theorem~\ref{thm:krull} covers both classical rank-one non-archimedean fields \cite{Kur13,Ost17} and
+higher-rank metrizable Hahn-series fields without topologically nilpotent elements such as
+\cite{Edg16}, without any separability or characteristic restriction.
+
+\begin{theorem}[Positive converse for $p$-power-multiplicative metrics]\label{thm:powmul}
+Let $p$ be a prime and let $F$ be a complete topological field of characteristic $p$ equipped
+with a translation-invariant metric $d$ satisfying $d(x^p, 0) = d(x, 0)^p$ for all $x \in F$.
+If $F_1 \subseteq F$ is a dense perfect subfield, then $F$ is perfect.
+
+\end{theorem}
+Together, Theorems~\ref{thm:krull} and~\ref{thm:powmul} imply that the topology of $F_p$ cannot be induced by any Krull
+valuation of any rank, nor by any complete $p$-power-multiplicative (in particular, any
+uniform \cite{Ked18}) ring norm.
+
+\begin{theorem}[Weighted subfield-distance framework and char-$0$ dichotomy]\label{thm:charzero}
+Let $(C, |\cdot|)$ be a complete non-archimedean normed field that is
+algebraically closed, let $A_0 \subseteq A_1 \subseteq A_2 \subseteq \cdots$ be a monotone
+sequence of algebraically closed subfields of $C$, and let $1 \le W_0 \le W_1 \le \cdots$ be a
+monotone sequence of real weights. Define $\delta_N(x) = \inf_{a \in A_N} |x - a|$ for
+$x \in C$. Then
+
+\[
+F = \bigl\{x \in C : \lim_{N \to \infty} W_N \delta_N(x) = 0\bigr\}, \qquad
+\|x\| = \max\Bigl(|x|,\ \sup_{N \ge 0} W_N \delta_N(x)\Bigr),
+\]
+
+is a complete, unital, submultiplicatively ultrametrically normed topological field
+containing the algebraically closed subfield $F_1 = \bigcup_{N = 0}^\infty A_N$ as a dense
+subfield, and $F$ is always separably closed. Consequently, whenever $\mathrm{char}(C) = 0$,
+the field $F$ is always algebraically closed.
+
+\end{theorem}
+Whether Edgar's question \cite{Edg21} admits a positive answer when restricted to complete metric
+topological fields of characteristic zero remains an intriguing open problem (see Section~\ref{sec:formal}).
+
+\section{General Weighted Subfield-Distance Fields and Separable Closure}\label{sec:wfield}
+
+Throughout this section, let $(C, |\cdot|)$ be a field complete with respect to a
+multiplicative non-archimedean norm $|\cdot| : C \to \mathbb{R}_{\ge 0}$, meaning that
+$|x| = 0 \iff x = 0$, $|1| = 1$, $|x y| = |x| \, |y|$, and $|x + y| \le \max(|x|, |y|)$ for
+all $x, y \in C$. Recall the standard ultrametric equality principle: if $x, y \in C$ satisfy
+$|x - y| < |x|$, then $|y| = |x|$.
+
+\subsection{Subfield-distance calculus}
+
+For any subfield $S \subseteq C$ and any $x \in C$, set
+
+\[
+\delta_S(x) = \inf_{a \in S} |x - a| \in [0, |x|].
+\]
+
+Note that $S$ is not assumed to be closed in $C$; in particular $\delta_S(x) = 0$ holds
+whenever $x \in S$ (taking $a = x$). Replacing first-order derivations by the metric distances
+$\delta_S$ is the key device allowing the subfields $S = A_N$ to be algebraically closed in
+positive characteristic while still obeying ultrametric Leibniz and reciprocal laws.
+
+\begin{lemma}[Metric, Leibniz, and reciprocal inequalities for $\delta_S$]\label{lem:subdist}
+Let
+$S \subseteq C$ be a subfield and let $x, y \in C$.
+
+\begin{enumerate}
+\item $0 \le \delta_S(x) \le |x|$, $\delta_S(-x) = \delta_S(x)$, and $\delta_S(x) = 0$ if
+$x \in S$.
+\item $\delta_S(x + y) \le \max(\delta_S(x), \delta_S(y))$ and
+$\delta_S(x - y) \le \max(\delta_S(x), \delta_S(y))$. In particular,
+$\delta_S(x + s) = \delta_S(x)$ for every $s \in S$.
+\item $\delta_S(x y) \le \max(|x| \, \delta_S(y),\ |y| \, \delta_S(x))$, and
+$\delta_S(x s) = \delta_S(x) \, |s|$ for every $s \in S$.
+\item If $x \ne 0$, then $\delta_S(x^{-1}) \le |x|^{-2} \delta_S(x)$ (and hence, applying the
+inequality to $x^{-1}$, $\delta_S(x^{-1}) = |x|^{-2} \delta_S(x)$).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Claim (1) follows from $0 \in S$, closure of $S$ under negation, and nonnegativity of
+$|\cdot|$. For (2), given $\eta > 0$, choose $a, b \in S$ with $|x - a| < \delta_S(x) + \eta$
+and $|y - b| < \delta_S(y) + \eta$; since $a + b \in S$,
+
+\[
+\delta_S(x + y) \le |(x - a) + (y - b)| \le \max(|x - a|, |y - b|)
+  < \max(\delta_S(x), \delta_S(y)) + \eta,
+\]
+
+and letting $\eta \to 0^+$ yields the ultrametric inequality. Subtraction and translation by
+$s \in S$ follow immediately from (1).
+
+For the first part of (3), the cases $x = 0$ and $y = 0$ are trivial. Assume $x \ne 0$ and
+$y \ne 0$. If $\delta_S(x) = |x|$, then
+$\delta_S(x y) \le |x y| = |y| \, |x| = |y| \, \delta_S(x)$. Otherwise $\delta_S(x) < |x|$.
+Given $\varepsilon > 0$, put
+$\eta = \min\bigl((|x| - \delta_S(x)) / 2,\ \varepsilon / |x|,\ \varepsilon / |y|\bigr) > 0$
+and choose $a, b \in S$ with $|x - a| < \delta_S(x) + \eta$ and
+$|y - b| < \delta_S(y) + \eta$. Then $|x - a| < |x|$, so $|a| = |x|$; as $a b \in S$ and
+$x y - a b = a (y - b) + y (x - a)$, we obtain
+
+\[
+\delta_S(x y) \le \max\bigl(|x| \, |y - b|,\ |y| \, |x - a|\bigr)
+  \le \max\bigl(|x| \, \delta_S(y),\ |y| \, \delta_S(x)\bigr) + \varepsilon,
+\]
+
+and we let $\varepsilon \to 0^+$. For $s \in S \setminus \{0\}$, multiplying $x - a$ by $s$
+shows $\delta_S(x s) \le \delta_S(x) \, |s|$, and applying this to $(x s, s^{-1})$ yields the
+reverse inequality since $s^{-1} \in S$.
+
+For (4), let $x \ne 0$. If $\delta_S(x) = |x|$, then
+$\delta_S(x^{-1}) \le |x|^{-1} = |x|^{-2} \delta_S(x)$. Otherwise $\delta_S(x) < |x|$; for
+$\varepsilon > 0$, choose
+$\eta = \min\bigl((|x| - \delta_S(x)) / 2,\ \varepsilon / |x|^{-2}\bigr) > 0$ and $a \in S$
+with $|x - a| < \delta_S(x) + \eta < |x|$. Then $|a| = |x| > 0$, so $a \ne 0$, $a^{-1} \in S$,
+and
+
+\[
+\delta_S(x^{-1}) \le |x^{-1} - a^{-1}| = |a - x| \, |x|^{-1} |a|^{-1}
+  = |x|^{-2} |x - a| \le |x|^{-2} \delta_S(x) + \varepsilon.
+\]
+
+Letting $\varepsilon \to 0^+$ completes the proof.
+\end{proof}
+
+\subsection{Field structure, completeness, continuous inversion, and density}
+
+Now fix a monotone chain $A_0 \subseteq A_1 \subseteq A_2 \subseteq \cdots$ of subfields of
+$C$ and a monotone weight sequence $1 \le W_0 \le W_1 \le \cdots$ in $\mathbb{R}$. Write
+$\delta_n(x) = \delta_{A_n}(x)$, and define
+
+\[
+F = \bigl\{x \in C : \lim_{n \to \infty} W_n \delta_n(x) = 0\bigr\}, \qquad
+\|x\| = \max\Bigl(|x|,\ \sup_{n \ge 0} W_n \delta_n(x)\Bigr) \quad (x \in F).
+\]
+
+\begin{proposition}[Complete normed topological field and dense subfield]\label{prop:wfield}
+With notation as
+above:
+
+\begin{enumerate}
+\item $F$ is a subfield of $C$, and for every $x \in F$ the sequence $(W_n \delta_n(x))_{n \ge 0}$
+is bounded, so $\|x\| < \infty$.
+\item $\|\cdot\|$ is a unital submultiplicative ultrametric ring norm on $F$ satisfying
+$|x| \le \|x\|$, $\|1\| = 1$, $\|x + y\| \le \max(\|x\|, \|y\|)$,
+$\|x y\| \le \|x\| \, \|y\|$, and
+$\|x^{-1}\| \le \max(|x|^{-1},\ |x|^{-2} \|x\|)$ for all $x \in F \setminus \{0\}$.
+Moreover, $\|x\| = |x|$ for any $x \in \bigcap_{n = 0}^\infty A_n$.
+\item Under the translation-invariant ultrametric $d(x, y) = \|x - y\|$, $F$ is a complete metric
+space and a topological field.
+\item The directed union $F_1 = \bigcup_{m = 0}^\infty A_m$ is a subfield of $F$ that is
+topologically dense in $(F, d)$. If each $A_m$ is algebraically closed, then $F_1$ is
+algebraically closed; if each $A_m$ is countable, then $F_1$ is countable and $(F, d)$ is a
+Polish space.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) We have $0, 1 \in A_n$ for all $n$, so $0, 1 \in F$. Closure of $F$ under
+negation, addition, multiplication, and inversion follows directly from Lemma~\ref{lem:subdist}: for
+$x, y \in F$ and $x \ne 0$,
+
+\[
+W_n \delta_n(x + y) \le \max\bigl(W_n \delta_n(x),\ W_n \delta_n(y)\bigr),
+\]
+
+\[
+W_n \delta_n(x y) \le \max\bigl(|x| \cdot W_n \delta_n(y),\ |y| \cdot W_n \delta_n(x)\bigr),
+\]
+
+\[
+W_n \delta_n(x^{-1}) \le |x|^{-2} \cdot W_n \delta_n(x),
+\]
+
+and the right-hand sides tend to $0$ as $n \to \infty$. Any convergent sequence of nonnegative
+reals is bounded above.
+
+(2) Clearly $|x| \le \|x\|$, so $\|x\| = 0 \implies |x| = 0 \implies x = 0$. If
+$x \in \bigcap_{n = 0}^\infty A_n$ (in particular if $x = 1$), then $\delta_n(x) = 0$ for all
+$n$ and $\|x\| = |x|$. Taking suprema over $n$ in the three displayed inequalities above gives
+$\|x + y\| \le \max(\|x\|, \|y\|)$, $\|x y\| \le \|x\| \, \|y\|$ (since $|x| \le \|x\|$ and
+$W_n \delta_n(y) \le \|y\|$), and $\|x^{-1}\| \le \max(|x|^{-1}, |x|^{-2} \|x\|)$.
+
+(3) Addition, negation, and multiplication are continuous in every normed ring. For continuity
+of inversion at $x_0 \in F \setminus \{0\}$, set
+$M = \max(|x_0|^{-1}, |x_0|^{-2} \|x_0\|) > 0$. Given $\varepsilon > 0$, let
+$\eta = \min(|x_0|, \varepsilon / M^2) > 0$. If $x \in F$ satisfies $\|x - x_0\| < \eta$, then
+$|x_0 - x| \le \|x - x_0\| < |x_0|$, so $|x| = |x_0| > 0$ (in particular $x \ne 0$) and
+$\|x\| \le \max(\|x - x_0\|, \|x_0\|) = \|x_0\|$ since $|x_0| \le \|x_0\|$. By (2), both
+$\|x_0^{-1}\|$ and $\|x^{-1}\|$ are at most $M$, whence
+
+\[
+\|x^{-1} - x_0^{-1}\| = \|(x_0 - x) x^{-1} x_0^{-1}\|
+  \le \|x - x_0\| \, \|x^{-1}\| \, \|x_0^{-1}\| \le M^2 \|x - x_0\| < \varepsilon.
+\]
+
+For completeness, let $(u_k)_{k \ge 0}$ be a Cauchy sequence in $(F, d)$. Since
+$|u_j - u_k| \le \|u_j - u_k\|$, $(u_k)$ is Cauchy in $(C, |\cdot|)$ and therefore converges
+to some $x \in C$. Fix $\varepsilon > 0$, and choose $K_1, K_2$ so that
+$\|u_k - u_j\| < \varepsilon / 2$ for $j, k \ge K_1$ and $|u_k - x| < \varepsilon / 2$ for
+$k \ge K_2$. For any $k \ge \max(K_1, K_2)$ and any fixed $n \ge 0$, choose $j \ge K_1$ so
+large that $|u_j - x| < \varepsilon / (2 W_n)$ (possible as $W_n \ge 1 > 0$). Then
+
+\[
+W_n \delta_n(u_k - x) \le \max\bigl(W_n \delta_n(u_k - u_j),\ W_n |u_j - x|\bigr)
+  \le \max\bigl(\|u_k - u_j\|,\ \varepsilon / 2\bigr) \le \varepsilon / 2.
+\]
+
+Setting $k = \max(K_1, K_2)$ and using $u_k \in F$, we obtain
+$W_n \delta_n(x) \le \max\bigl(W_n \delta_n(u_k),\, W_n \delta_n(u_k - x)\bigr) < \varepsilon$ for all
+sufficiently large $n$, so $x \in F$; taking the supremum over $n$ then gives
+$\|u_k - x\| \le \varepsilon / 2 < \varepsilon$ for all $k \ge \max(K_1, K_2)$.
+
+(4) If $a \in A_m$, then $a \in A_n$ and hence $W_n \delta_n(a) = 0$ for all $n \ge m$, so
+$A_m \subseteq F$; as $(A_m)$ is monotone, $F_1 = \bigcup_{m = 0}^\infty A_m$ is a subfield of
+$F$. To show density, let $x \in F$ and $\varepsilon > 0$. Choose $m \ge 0$ such that
+$W_n \delta_n(x) < \varepsilon / 2$ for all $n \ge m$. Then
+$\delta_m(x) < \varepsilon / (2 W_m)$, so there exists $a \in A_m \subseteq F_1$ with
+$|x - a| < \varepsilon / (2 W_m)$. Since $W_m \ge 1$, $|x - a| < \varepsilon / 2$. For every
+$n < m$, monotonicity of $W$ gives
+
+\[
+W_n \delta_n(x - a) \le W_m |x - a| < W_m \cdot \frac{\varepsilon}{2 W_m}
+  = \frac{\varepsilon}{2}.
+\]
+
+For every $n \ge m$, monotonicity of $A$ gives $a \in A_n$, so Lemma~\ref{lem:subdist}(2) yields
+$W_n \delta_n(x - a) = W_n \delta_n(x) < \varepsilon / 2$. Hence
+$\|x - a\| \le \varepsilon / 2 < \varepsilon$. Finally, any nonconstant polynomial over $F_1$
+has all coefficients in some $A_M$ and thus has a root in $A_M \subseteq F_1$ when $A_M$ is
+algebraically closed; and if each $A_m$ is countable, then $F_1$ is a countable dense subset
+of the complete metric space $(F, d)$, so $F$ is Polish.
+\end{proof}
+
+\subsection{Separable closure and the characteristic-zero dichotomy}
+
+To prove that $F$ is separably closed without any characteristic restriction, we use an
+elementary characteristic-free second-order polynomial identity in place of divided-by-$2$
+Taylor expansions. For any polynomial $Q(X) = \sum_{j = 0}^d q_j X^j$ over a commutative ring
+$R$ and any $r, \rho \in R$, set
+
+\[
+\Delta_2(Q, r, \rho) = \sum_{j = 0}^d q_j \sum_{i = 0}^{j - 1} \rho^{j - 1 - i}
+  \sum_{l = 0}^{i - 1} r^l \rho^{i - 1 - l}.
+\]
+
+Applying the geometric-sum identity $(r - \rho) \sum_{l = 0}^{i - 1} r^l \rho^{i - 1 - l}
+= r^i - \rho^i$ gives
+
+\[
+j \rho^{j - 1} + (r - \rho) \sum_{i = 0}^{j - 1} \rho^{j - 1 - i}
+  \sum_{l = 0}^{i - 1} r^l \rho^{i - 1 - l}
+  = \sum_{i = 0}^{j - 1} r^i \rho^{j - 1 - i},
+\]
+
+and multiplying by $q_j (r - \rho)$ and summing over $j$ yields the exact identity
+
+\begin{equation}
+Q(r) - Q(\rho) = (r - \rho) \bigl(Q'(\rho) + (r - \rho) \, \Delta_2(Q, r, \rho)\bigr).
+  \label{eq:taylor2}
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:charzero}]
+Assume $C$ and every $A_n$ are algebraically closed. By induction on
+degree (factoring out leading coefficients and linear factors, which preserves separability),
+it suffices to show that every monic separable polynomial
+$P(X) = X^d + \sum_{j = 0}^{d - 1} c_j X^j \in F[X]$ of degree $d \ge 1$ has a root in $F$.
+Viewed in $C[X]$, $P$ has a root $r \in C$ because $C$ is algebraically closed, and
+separability gives a B\'ezout relation $P u + P' v = 1$ in $C[X]$, so $P'(r) \ne 0$ and
+$\kappa = |P'(r)| > 0$.
+
+For each $n \ge 0$ and $0 \le j < d$, set
+$\varepsilon_{n, j} = \delta_n(c_j) + \bigl((n + 1) W_n\bigr)^{-1} > \delta_n(c_j)$ and pick
+$a_{n, j} \in A_n$ with $|c_j - a_{n, j}| < \varepsilon_{n, j}$. Let
+$\eta_n = \max_{0 \le j < d} \varepsilon_{n, j} > 0$. Since $c_j \in F$, we have
+$W_n \varepsilon_{n, j} = W_n \delta_n(c_j) + (n + 1)^{-1} \to 0$ as $n \to \infty$ for each
+$j < d$, so $\lim_{n \to \infty} W_n \eta_n = 0$ and, as $W_n \ge 1$,
+$\lim_{n \to \infty} \eta_n = 0$.
+
+Form the monic degree-$d$ polynomial $Q_n(X) = X^d + \sum_{j = 0}^{d - 1} a_{n, j} X^j \in
+A_n[X]$. Setting $M = (1 + |r|)^d > 0$ and subtracting $P(r) = 0$, the ultrametric inequality
+gives
+
+\[
+|Q_n(r)| = \Bigl|\sum_{j = 0}^{d - 1} (a_{n, j} - c_j) r^j\Bigr| \le M \eta_n.
+\]
+
+Because $A_n$ is algebraically closed, $Q_n(X) = \prod_{i = 1}^d (X - \rho_{n, i})$ with
+$\rho_{n, i} \in A_n$. Choosing an index maximizing proximity to $r$, we obtain a root
+$\rho_n \in A_n$ of $Q_n$ such that
+
+\[
+|r - \rho_n|^d \le \prod_{i = 1}^d |r - \rho_{n, i}| = |Q_n(r)| \le M \eta_n.
+\]
+
+As $\eta_n \to 0$ and $d \ge 1$, it follows that $\rho_n \to r$ in $(C, |\cdot|)$. Consequently
+$Q_n'(\rho_n) \to P'(r)$ (since $P'(\rho_n) \to P'(r)$ and
+$|Q_n'(\rho_n) - P'(\rho_n)| \le d^2 (1 + |r|)^d \eta_n \to 0$), and for $\eta_n \le 1$ and
+$|r - \rho_n| \le 1$ the term $|\Delta_2(Q_n, r, \rho_n)|$ is bounded by the constant
+$B_2 = (d + 1) B_c d^2 (1 + |r|)^d$, where $B_c = \max_{0 \le j \le d} (|c_j| + 1)$ (with
+$c_d = 1$). Hence, for all sufficiently large $n$, we have $|Q_n'(\rho_n)| \ge \kappa / 2$ and
+$|r - \rho_n| \, B_2 \le \kappa / 4$, so
+
+\[
+\bigl|Q_n'(\rho_n) + (r - \rho_n) \, \Delta_2(Q_n, r, \rho_n)\bigr| \ge \kappa / 4.
+\]
+
+Taking norms in~\eqref{eq:taylor2} with $Q = Q_n$ and using $Q_n(\rho_n) = 0$ and multiplicativity of
+$|\cdot|$ on $C$, we obtain
+
+\[
+(\kappa / 4) \, |r - \rho_n| \le |Q_n(r)| \le M \eta_n,
+\]
+
+and therefore
+
+\[
+0 \le W_n \delta_n(r) \le W_n |r - \rho_n| \le \frac{4 M}{\kappa} \, (W_n \eta_n) \to 0
+  \quad (n \to \infty).
+\]
+
+Thus $r \in F$, proving that $F$ is separably closed. If $\mathrm{char}(C) = 0$, then
+$\mathrm{char}(F) = 0$, every irreducible polynomial over $F$ is separable, and hence $F$ is
+algebraically closed. Together with Proposition~\ref{prop:wfield}, this proves Theorem~\ref{thm:charzero}.
+\end{proof}
+
+\section{Construction of the Counterexample Fields \texorpdfstring{$F_p$}{F\_p}}\label{sec:counterexample}
+
+Fix an arbitrary prime number $p$. We now instantiate the framework of Section~\ref{sec:wfield} and exploit
+purely inseparable $p$-th roots across a countable tower of transcendental residue parameters.
+
+\subsection{The ambient completed algebraic closure \texorpdfstring{$C_p$}{C\_p} and the tower \texorpdfstring{$(A_N)$}{(A\_N)}}
+
+Define $K_0 = \mathrm{Frac}\bigl(\mathbb{F}_p[v_0, v_1, v_2, \dots]\bigr)$ to be the rational
+function field over $\mathbb{F}_p = \mathbb{Z} / p \mathbb{Z}$ in countably many algebraically
+independent indeterminates $(v_k)_{k \ge 0}$. For each $N \ge 0$, let
+$K_{0, N} \subseteq K_0$ be the subfield generated by $\{v_0, \dots, v_{N - 1}\}$.
+
+\begin{lemma}[Transcendence of $v_N$ over $K_{0, N}$]\label{lem:trans}
+For every $N \ge 0$ and every nonzero
+polynomial $R(T) \in K_{0, N}[T]$, we have $R(v_N) \ne 0$ in $K_0$.
+
+\end{lemma}
+\begin{proof}
+Every element of $K_{0, N}$ has the form $a / b$ with $a, b$ in the
+$\mathbb{F}_p$-subalgebra $R_{\mathrm{sub}} \subseteq \mathbb{F}_p[v_0, v_1, \dots]$ generated
+by $\{v_k : k < N\}$ and $b \ne 0$. Clearing the product $D \in R_{\mathrm{sub}} \setminus
+\{0\}$ of the denominators of the coefficients of $R(T) = \sum_{j = 0}^d r_j T^j$, write
+$r_j D = c_j \in R_{\mathrm{sub}}$. If $R(v_N) = 0$, then
+$\sum_{j = 0}^d c_j v_N^j = 0$ in $\mathbb{F}_p[v_0, v_1, \dots]$. Applying the unique
+$\mathbb{F}_p$-algebra homomorphism
+$\varphi : \mathbb{F}_p[v_0, v_1, \dots] \to \bigl(\mathbb{F}_p[v_0, v_1, \dots]\bigr)[X]$
+sending $v_N \mapsto X$ and $v_k \mapsto v_k$ for all $k \ne N$ (which restricts to the
+constant inclusion on $R_{\mathrm{sub}}$) gives $\sum_{j = 0}^d c_j X^j = 0$, so $c_j = 0$ and
+hence $r_j = 0$ for all $j$, contradicting $R \ne 0$.
+\end{proof}
+
+Next, let $E_p = K_0((s))$ be the field of formal Laurent series over $K_0$ (realized as the
+Hahn series field with value group $\mathbb{Z}$ and coefficients in $K_0$, where $s$ is the
+monomial of order $1$). Endow $E_p$ with the discrete non-archimedean absolute value
+
+\[
+|0| = 0, \qquad |f| = 2^{-\mathrm{ord}_s(f)} \quad (f \in E_p \setminus \{0\}).
+\]
+
+Then $(E_p, |\cdot|)$ is a complete, non-trivially normed, non-archimedean field of
+characteristic $p$, with $|s| = 1 / 2$ and $|a| = 1$ for all $a \in K_0 \setminus \{0\}$ (in
+particular $|v_k| = 1$ for all $k \ge 0$).
+
+Let $\mathrm{Alg}_p$ be an algebraic closure of $E_p$. By the unique norm extension theorem for
+complete non-archimedean fields \cite[Theorem 3.2.4/2]{BGR84}, the spectral norm on
+$\mathrm{Alg}_p$ over $E_p$ is a multiplicative non-archimedean norm extending $|\cdot|$ on
+$E_p$. Let $C_p$ be the uniform completion of $(\mathrm{Alg}_p, |\cdot|)$, and write
+$\iota : \mathrm{Alg}_p \hookrightarrow C_p$ for the isometric field embedding. Then
+$(C_p, |\cdot|)$ is a complete non-archimedean normed field of characteristic $p$, and by
+Theorem~\ref{thm:krull} (proved independently in Section~\ref{sec:converses} below) applied to the dense algebraically closed
+subfield $\iota(\mathrm{Alg}_p)$, the field $C_p$ is algebraically closed.
+
+For each $N \ge 0$, define:
+
+\begin{itemize}
+\item $E_{p, N} \subseteq E_p$ as the subfield generated by $\{s\} \cup \{v_k : 0 \le k < N\}$;
+\item $\mathrm{Alg}_{p, N} = \{\alpha \in \mathrm{Alg}_p : \alpha \text{ is algebraic over }
+E_{p, N}\}$, the relative algebraic closure of $E_{p, N}$ in $\mathrm{Alg}_p$;
+\item $A_N = \iota(\mathrm{Alg}_{p, N}) \subseteq C_p$.
+\end{itemize}
+Then $A_0 \subseteq A_1 \subseteq A_2 \subseteq \cdots$ is a monotone chain of subfields of
+$C_p$. Because $\mathrm{Alg}_p$ is algebraically closed, each $\mathrm{Alg}_{p, N}$ (and hence
+each $A_N$) is algebraically closed. Because $E_{p, N}$ is generated as a subfield by a finite
+set, the subring it generates is countable, hence $E_{p, N}$ is countable (as quotients of
+pairs from that subring), hence $E_{p, N}[T] \setminus \{0\}$ is countable, and each nonzero
+polynomial in $E_{p, N}[T]$ has only finitely many roots in $\mathrm{Alg}_p$; therefore
+$\mathrm{Alg}_{p, N}$ and $A_N$ are countable for every $N \ge 0$. Notice also that $E_{p, N}$
+is contained in the subfield $K_{0, N}((s)) \subseteq K_0((s))$ of Laurent series all of whose
+coefficients lie in $K_{0, N}$, since $\{s\} \cup \{v_k : k < N\} \subseteq K_{0, N}((s))$.
+
+\subsection{Residue-transcendence separation for \texorpdfstring{$p$}{p}-th roots}
+
+For each $k \ge 0$, we have $v_k \in A_{k + 1}$ and $|v_k| = 1$. Since $A_{k + 1}$ is
+algebraically closed, we may choose $u_k \in A_{k + 1}$ satisfying
+
+\[
+u_k^p = v_k, \qquad |u_k| = |v_k|^{1 / p} = 1.
+\]
+
+\begin{lemma}[Unit distance from $u_N$ to $A_N$]\label{lem:unit-dist}
+For every $N \ge 0$, we have
+$\delta_N(u_N) = \inf_{a \in A_N} |u_N - a| = 1$.
+
+\end{lemma}
+\begin{proof}
+Since $|u_N| = 1$, we have $\delta_N(u_N) \le 1$. Suppose for contradiction that there
+exists $\alpha \in \mathrm{Alg}_{p, N}$ with $|u_N - \iota(\alpha)| < 1$. Because
+$\mathrm{char}(C_p) = p$, raising to the $p$-th power and using $u_N^p = v_N$ gives
+
+\[
+|v_N - \alpha^p| = |u_N^p - \iota(\alpha)^p| = |(u_N - \iota(\alpha))^p|
+  = |u_N - \iota(\alpha)|^p < 1
+\]
+
+in $\mathrm{Alg}_p$. Set $\beta = \alpha^p \in \mathrm{Alg}_{p, N}$; by the ultrametric
+equality principle, $|\beta| = |v_N| = 1$.
+
+Choose a nonzero polynomial $Q(T) = \sum_{j = 0}^d q_j T^j \in E_{p, N}[T]$ with
+$Q(\beta) = 0$. Let
+
+\[
+m_0 = \min\bigl\{\mathrm{ord}_s(q_j) : 0 \le j \le d,\ q_j \ne 0\bigr\} \in \mathbb{Z},
+\]
+
+attained at some index $j_0$, and rescale by putting $c_j = s^{-m_0} q_j \in E_{p, N}$ for
+$0 \le j \le d$. Then:
+
+\begin{enumerate}
+\item $|c_j| \le 1$ for every $0 \le j \le d$ (as $\mathrm{ord}_s(c_j) \ge 0$ when $c_j \ne 0$);
+\item every Laurent coefficient of $c_j$, and in particular its constant term $c_{j, 0} \in K_0$,
+belongs to $K_{0, N}$ (because $s^{-m_0}, q_j \in E_{p, N} \subseteq K_{0, N}((s))$);
+\item $\mathrm{ord}_s(c_{j_0}) = 0$, so $c_{j_0, 0} \ne 0$;
+\item $\sum_{j = 0}^d c_j \beta^j = s^{-m_0} Q(\beta) = 0$ in $\mathrm{Alg}_p$.
+\end{enumerate}
+Consider the Laurent series $f = \sum_{j = 0}^d c_j v_N^j \in E_p$. Subtracting (4) inside
+$\mathrm{Alg}_p$ and using $|c_j| \le 1$ and $|v_N| = |\beta| = 1$ together with the
+ultrametric inequality yields
+
+\[
+|f| = \Bigl|\sum_{j = 0}^d c_j (v_N^j - \beta^j)\Bigr|
+  = \Bigl|\sum_{j = 0}^d c_j (v_N - \beta) \sum_{i = 0}^{j - 1} v_N^i \beta^{j - 1 - i}\Bigr|
+  \le |v_N - \beta| < 1.
+\]
+
+Hence $\mathrm{ord}_s(f) \ge 1$, so the constant coefficient $f_0 \in K_0$ vanishes. On the
+other hand, because each $v_N^j$ lies in $K_0$,
+
+\[
+0 = f_0 = \sum_{j = 0}^d c_{j, 0} v_N^j = R(v_N),
+\]
+
+where $R(T) = \sum_{j = 0}^d c_{j, 0} T^j \in K_{0, N}[T]$ is nonzero since
+$c_{j_0, 0} \ne 0$. This contradicts Lemma~\ref{lem:trans}.
+\end{proof}
+
+\subsection{The field \texorpdfstring{$F_p$}{F\_p} and infinite degree of imperfection}
+
+Set $e(n) = (n + 1)^2$ and define the strictly increasing weight sequence
+
+\[
+W_n = 2^{(p + 1) e(n)} = 2^{(p + 1)(n + 1)^2} \ge 1 \qquad (n \ge 0).
+\]
+
+Set $F_p = \{x \in C_p : \lim_{n \to \infty} W_n \delta_n(x) = 0\}$, equipped with the ultrametric norm
+$\|x\| = \max\bigl(|x|, \sup_{n \ge 0} W_n \delta_n(x)\bigr)$ and with the dense subfield
+$F_{1, p} = \bigcup_{n = 0}^\infty A_n$.
+
+Fix Cantor's pairing bijection $\langle \cdot, \cdot \rangle : \mathbb{N} \times \mathbb{N}
+\to \mathbb{N}$ with first projection $\pi_1 : \mathbb{N} \to \mathbb{N}$ (so
+$\pi_1(\langle m, k \rangle) = m$ and $k \le \langle m, k \rangle$). Partition $\mathbb{N}$
+into the countably many pairwise disjoint infinite sets
+$S_m = \{k \in \mathbb{N} : \pi_1(k) = m\}$ ($m \ge 0$). For each $m \ge 0$, define the two
+ultrametric series in $C_p$:
+
+\[
+z_m = \sum_{k \in S_m} v_k s^{p^2 e(k)}, \qquad
+  y_m = \sum_{k \in S_m} u_k s^{p e(k)}.
+\]
+
+Because $|v_k| = |u_k| = 1$ and $|s| = 1 / 2$, the general terms are bounded by
+$2^{-p^2 e(k)}$ and $2^{-p e(k)}$ respectively, so both series converge in the complete
+ultrametric field $(C_p, |\cdot|)$, and for every $N \ge 0$ their tails satisfy
+
+\[
+\Bigl|z_m - \sum_{k < N,\, k \in S_m} v_k s^{p^2 e(k)}\Bigr| \le 2^{-p^2 e(N)}, \qquad
+  \Bigl|y_m - \sum_{k < N,\, k \in S_m} u_k s^{p e(k)}\Bigr| \le 2^{-p e(N)}.
+\]
+
+By continuity and additivity of Frobenius in characteristic $p$, $y_m^p = z_m$ in $C_p$.
+
+Table~\ref{tab:scales} summarizes the competing exponent scales at level $N \in S_m$, showing how the gap
+$p e(N) < (p + 1) e(N) < p^2 e(N)$ (valid for every prime $p \ge 2$, since
+$p^2 - p - 1 = p(p - 1) - 1 \ge 1$) simultaneously forces $z_m \in F_p$ and excludes $y_m$
+(and every nontrivial $F_p$-linear combination of the $y_m$) from $F_p$.
+
+\begin{table}[ht]
+\centering
+\caption{Quantitative filtration scales of $W_N$, $z_m$, and $y_m$ at indices $N \in S_m$ for a prime $p \ge 2$ (for $p = 2$, $p e(N) = 2(N + 1)^2$, $(p + 1) e(N) = 3(N + 1)^2$, and $p^2 e(N) = 4(N + 1)^2$).}\label{tab:scales}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity at $N \in S_m$ & Exact value or bound & Limit ($N \to \infty$) \\
+\midrule
+Weight $W_N$ & $2^{(p + 1)(N + 1)^2}$ & $+\infty$ \\
+Distance $\delta_N(z_m)$ & $\le 2^{-p^2 (N + 1)^2}$ & $0$ \\
+Weighted term $W_N \delta_N(z_m)$ & $\le 2^{-(p^2 - p - 1)(N + 1)^2} \le 2^{-(N + 1)^2}$ & $0$ (so $z_m \in F_p$) \\
+Distance $\delta_N(y_m)$ & $2^{-p (N + 1)^2}$ & $0$ \\
+Weighted term $W_N \delta_N(y_m)$ & $2^{(N + 1)^2}$ & $+\infty$ (so $y_m \notin F_p$) \\
+Tail ratio $2^{-p e(N + 1)} / 2^{-p e(N)}$ & $2^{-p (2 N + 3)}$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}[Membership $z_m \in F_p$]\label{lem:zm-mem}
+For every $m \ge 0$, we have $z_m \in F_p$.
+
+\end{lemma}
+\begin{proof}
+For each $N \ge 0$ and each $k < N$, we have $v_k \in A_N$ and $s \in A_N$, so the
+partial sum $z_{m, < N} = \sum_{k < N,\, k \in S_m} v_k s^{p^2 e(k)}$ belongs to $A_N$. Hence
+$\delta_N(z_m) \le |z_m - z_{m, < N}| \le 2^{-p^2 e(N)}$. Since $p \ge 2$ implies
+$p^2 \ge p + 2$, we obtain
+
+\[
+0 \le W_N \delta_N(z_m) \le 2^{(p + 1) e(N) - (p + 2) e(N)} = 2^{-e(N)} \to 0
+  \quad (N \to \infty),
+\]
+
+so $z_m \in F_p$.
+\end{proof}
+
+\begin{lemma}[Linear independence of $(z_m)_{m \ge 0}$ modulo $F_p^p$]\label{lem:zm-indep}
+Let
+$T \subset \mathbb{N}$ be a finite set, let $(c_m)_{m \in T}$ be elements of $F_p$, and let
+$c_0 \in F_p$. If $\sum_{m \in T} c_m^p z_m = c_0^p$ in $F_p$, then $c_m = 0$ for every
+$m \in T$.
+
+\end{lemma}
+\begin{proof}
+Suppose for contradiction that $c_{m_0} \ne 0$ for some $m_0 \in T$, and put
+$\alpha = |c_{m_0}| > 0$ and $B = \max_{m \in T} |c_m| \ge \alpha > 0$. Inside $C_p$,
+
+\[
+\Bigl(\sum_{m \in T} c_m y_m - c_0\Bigr)^p
+  = \sum_{m \in T} c_m^p z_m - c_0^p = 0,
+\]
+
+so $c_0 = \sum_{m \in T} c_m y_m$. Because each $c_m$ ($m \in T$) and $c_0$ lie in $F_p$, we
+may pick $N_1, N_2, N_3 \in \mathbb{N}$ such that:
+
+\begin{itemize}
+\item $W_N \delta_N(c_m) < \alpha / 4$ for all $m \in T$ and all $N \ge N_1$;
+\item $W_N \delta_N(c_0) < \alpha$ for all $N \ge N_2$;
+\item $2^{-N_3} < \alpha / (2 B)$.
+\end{itemize}
+Set $k = \max(N_1, N_2, N_3)$ and $N = \langle m_0, k \rangle \ge k$, so $N \ge N_1, N_2, N_3$
+and $N \in S_{m_0}$. Because the sets $(S_m)_{m \ge 0}$ are pairwise disjoint, the $N$-th
+summand of $y_m$ vanishes for all $m \ne m_0$ and equals $u_N s^{p e(N)}$ for $m = m_0$.
+Decomposing each $y_m$ into its prefix over $j < N$, its $N$-th term, and its tail over
+$j \ge N + 1$ yields
+
+\[
+c_0 = g_N + c_{m_0} u_N s^{p e(N)} + t_N,
+\]
+
+where $g_N = \sum_{m \in T} c_m y_{m, < N}$ and $t_N = \sum_{m \in T} c_m y_{m, > N}$. Write
+$\sigma = 2^{-p e(N)} > 0$, and note that $W_N^{-1} = 2^{-(p + 1) e(N)} \le \sigma \le 1$.
+
+\begin{enumerate}
+\item \emph{(Prefix estimate.)} For every $j < N$, $u_j \in A_{j + 1} \subseteq A_N$ and $s \in A_N$,
+so $y_{m, < N} \in A_N$ with $|y_{m, < N}| \le 1$. By Lemma~\ref{lem:subdist}(2)--(3),
+   \[
+\delta_N(g_N) \le \max_{m \in T} \delta_N(c_m) \, |y_{m, < N}|
+     \le \max_{m \in T} \delta_N(c_m) \le \frac{\alpha}{4 W_N} \le \frac{\alpha}{4} \sigma
+     < \alpha \sigma.
+\]
+\item \emph{(Tail estimate.)} Since $p e(N + 1) - p e(N) = p (2 N + 3) \ge N_3$, every tail satisfies
+$|y_{m, > N}| \le 2^{-p e(N + 1)} = \sigma \cdot 2^{-p (2 N + 3)}
+< \sigma \cdot \alpha / (2 B)$. Therefore
+   \[
+\delta_N(t_N) \le |t_N| \le B \max_{m \in T} |y_{m, > N}| < \frac{\alpha}{2} \sigma
+     < \alpha \sigma.
+\]
+\item \emph{(Middle term estimate.)} Since
+$\delta_N(c_{m_0}) < (\alpha / 4) W_N^{-1} \le (\alpha / 4) \sigma$, we may choose
+$a \in A_N$ with $|c_{m_0} - a| < (\alpha / 4) \sigma \le \alpha / 4 < \alpha$. Then
+$|a| = |c_{m_0}| = \alpha$, and because $a s^{p e(N)} \in A_N$, Lemma~\ref{lem:subdist}(3) and Lemma~\ref{lem:unit-dist}
+yield
+   \[
+\delta_N\bigl(a u_N s^{p e(N)}\bigr) = \delta_N(u_N) \, \bigl|a s^{p e(N)}\bigr|
+     = 1 \cdot \alpha \sigma = \alpha \sigma,
+\]
+while
+$\delta_N\bigl((c_{m_0} - a) u_N s^{p e(N)}\bigr) \le |c_{m_0} - a| \, \sigma < \alpha
+\sigma$. By Lemma~\ref{lem:subdist}(2),
+$\delta_N\bigl(c_{m_0} u_N s^{p e(N)}\bigr) \ge \alpha \sigma$.
+\end{enumerate}
+Combining (1)--(3) via Lemma~\ref{lem:subdist}(2) gives $\delta_N(c_0) \ge \alpha \sigma$. Multiplying by
+$W_N = 2^{(p + 1) e(N)} = 2^{e(N)} \sigma^{-1}$ yields
+
+\[
+W_N \delta_N(c_0) \ge \alpha \cdot 2^{e(N)} \ge \alpha,
+\]
+
+contradicting $W_N \delta_N(c_0) < \alpha$.
+\end{proof}
+
+\subsection{Completion of the main counterexample proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-counterexample}]
+All statements in (1) and (2) follow from Proposition~\ref{prop:wfield} applied to
+$C_p$, $(A_N)_{N \ge 0}$, and $W_N = 2^{(p + 1)(N + 1)^2}$, together with the countability and
+algebraic closure of each $A_N$; moreover $s \in \bigcap_{N = 0}^\infty A_N$ satisfies
+$s \ne 0$ and $\|s^n\| = |s^n| = 2^{-n} \to 0$ as $n \to \infty$. Statement (3) (separable
+closure of $F_p$) follows from Theorem~\ref{thm:charzero} since $C_p$ and all $A_N$ are algebraically closed.
+
+For (4), each $z_m$ lies in $F_p$ by Lemma~\ref{lem:zm-mem}, and the $F_p^p$-linear independence relation is
+Lemma~\ref{lem:zm-indep}. Specializing Lemma~\ref{lem:zm-indep} to $T = \{m\}$ and $c_m = 1$ shows that $y^p \ne z_m$ for all
+$y \in F_p$. To see that $X^p - z_m$ is irreducible over $F_p$, recall the standard argument:
+if $X^p - z_m = a(X) b(X)$ in $F_p[X]$ with $a$ monic and $1 \le k = \deg(a) < p$, then over
+an algebraic closure $L$ of $F_p$ we have $X^p - z_m = (X - \eta)^p$ with $\eta^p = z_m$, so
+unique factorization in $L[X]$ forces $a(X) = (X - \eta)^k$; examining the coefficient of
+$X^{k - 1}$ gives $-k \eta \in F_p$, and since $1 \le k < p$ implies $k \ne 0$ in $F_p$, we
+obtain $\eta \in F_p$, a contradiction. Since $X^p - z_0$ is irreducible over $F_p$ with zero
+formal derivative (hence inseparable) and no root in $F_p$, the field $F_p$ is neither perfect
+nor algebraically closed, and $z_0 \notin F_p^p$, so $F_p^p \ne F_p$. Finally, because
+$F_{1, p}$ is algebraically closed, every $x \in F_{1, p}$ is a $p$-th power in $F_{1, p}$ and
+thus belongs to $F_p^p$; since $F_{1, p}$ is dense in $F_p$, so is $F_p^p$. Lifting $F_p$ along
+a one-field wrapper preserves all algebraic, metric, and topological structures in every type
+universe. Corollary~\ref{cor:mo389220} is the special case $p = 2$.
+\end{proof}
+
+\section{Positive Converses for Krull Valuations and Power-Multiplicative Metrics}\label{sec:converses}
+
+\subsection{Arbitrary-rank Krull valuations}
+
+\begin{proof}[Proof of Theorem~\ref{thm:krull}]
+Because $\mathcal{N}(0)$ is countably generated and has a neighborhood
+basis of valuation balls $\{x \in F : v(x) < \gamma\}$ ($\gamma \in \Gamma_0 \setminus \{0\}$),
+choose an antitone basis $(B_n)_{n \ge 0}$ of $\mathcal{N}(0)$ and inductively pick an antitone
+sequence $(\gamma_n)_{n \ge 0}$ in $\Gamma_0$ with $0 < \gamma_n \le 1$ and
+$\{x \in F : v(x) < \gamma_n\} \subseteq B_n$ for all $n$.
+
+\emph{Case 1 (discrete topology).} Suppose there exists $\delta \ne 0$ in $\Gamma_0$ such that
+$v(y) < \delta \implies y = 0$. Then every singleton $\{z\} = \{w \in F : v(w - z) < \delta\}$
+is open in $F$, so density of $F_1$ gives $F_1 = F$, and $F$ is algebraically closed.
+
+\emph{Case 2 (non-discrete topology).} Otherwise, for every $\delta \ne 0$ in $\Gamma_0$ there exists
+$y \in F \setminus \{0\}$ with $v(y) < \delta$. Then $(\gamma_n)$ is coinitial in
+$\Gamma_0 \setminus \{0\}$: given $\varepsilon \ne 0$, pick $y \ne 0$ with $v(y) < \varepsilon$,
+choose $n$ with $B_n \subseteq \{u : v(u) < v(y)\}$, pick $z \ne 0$ with $v(z) < \gamma_n$, and
+choose $m$ with $B_m \subseteq \{u : v(u) < v(z)\}$; then $\gamma_m \le v(z)$ (else $z \in B_m$
+would give $v(z) < v(z)$) and $v(z) < v(y) < \varepsilon$, so $\gamma_m < \varepsilon$.
+Moreover, for every $z \in F$ and $\delta \ne 0$, the ultrametric ball
+$\{w \in F : v(w - z) < \delta\}$ is open and nonempty, so density of $F_1$ supplies
+$a \in F_1$ with $v(a - z) < \delta$.
+
+Let $P(X) = X^d + \sum_{j = 0}^{d - 1} p_j X^j \in F[X]$ be monic and irreducible (so
+$d \ge 1$). Set $M = \max\bigl(\{1\} \cup \{v(p_j) : 0 \le j < d\}\bigr) \ge 1$. For each
+$m \ge 0$ and $0 \le j < d$, choose $a_{m, j} \in F_1$ with $v(a_{m, j} - p_j) < \gamma_m^d$,
+and put $Q_m(X) = X^d + \sum_{j = 0}^{d - 1} a_{m, j} X^j \in F_1[X]$. Since $F_1$ is
+algebraically closed, write $Q_m(X) = \prod_{i = 1}^d (X - r_{m, i})$ with $r_{m, i} \in F_1$.
+
+First, every root $r_{m, i}$ satisfies $v(r_{m, i}) \le M$: indeed
+$v(a_{m, j}) \le \max(v(a_{m, j} - p_j), v(p_j)) \le \max(\gamma_m^d, M) = M$ since
+$\gamma_m \le 1 \le M$, so if $v(r_{m, i}) > M$ then
+$v(r_{m, i})^d = v\bigl(-\sum_{j = 0}^{d - 1} a_{m, j} r_{m, i}^j\bigr)
+\le M v(r_{m, i})^{d - 1} < v(r_{m, i})^d$, a contradiction.
+
+Second, for any $m \ge 0$ and $1 \le i \le d$, setting $x = r_{m, i}$ and using $Q_m(x) = 0$
+and $v(a_{m + 1, j} - a_{m, j}) \le \gamma_m^d$ yields
+
+\[
+\prod_{k = 1}^d v(x - r_{m + 1, k}) = v\bigl(Q_{m + 1}(x) - Q_m(x)\bigr)
+  \le \max_{0 \le j < d} v(a_{m + 1, j} - a_{m, j}) \, v(x)^j \le \gamma_m^d M^d
+  = (M \gamma_m)^d.
+\]
+
+Because $\Gamma_0$ is linearly ordered, at least one index $k$ satisfies
+$v(r_{m, i} - r_{m + 1, k}) \le M \gamma_m$. Choosing $i_0 = 1$ and $i_{m + 1} = k$ recursively
+defines a sequence $x_m = r_{m, i_m} \in F_1$ with $Q_m(x_m) = 0$, $v(x_m) \le M$, and (by
+induction and antitonicity of $\gamma$) $v(x_m - x_n) \le M \gamma_m$ for all $n \ge m$. Given
+$\varepsilon \ne 0$ in $\Gamma_0$, coinitiality supplies $m_0$ with
+$\gamma_{m_0} < M^{-1} \varepsilon$, whence $v(x_{n_2} - x_{n_1}) < \varepsilon$ for all
+$n_1, n_2 \ge m_0$. Thus $(x_m)$ is Cauchy and converges in the complete space $F$ to some
+$x_{\ast} \in F$. Finally, $v(P(x_m)) = v(P(x_m) - Q_m(x_m)) \le \gamma_m^d M^d \le \gamma_m M^d$,
+and factoring $P(x_m) - P(x_{\ast})$ by $x_m - x_{\ast}$ gives
+$v(P(x_m) - P(x_{\ast})) \le v(x_m - x_{\ast}) \cdot M B_0^d$ with $B_0 = \max(M, v(x_{\ast}))$, so both
+$v(P(x_m))$ and $v(P(x_m) - P(x_{\ast}))$ are eventually strictly below any nonzero element of
+$\Gamma_0$. Therefore $P(x_{\ast}) = 0$, and $F$ is algebraically closed.
+\end{proof}
+
+\subsection{Power-multiplicative translation-invariant metrics}
+
+\begin{proof}[Proof of Theorem~\ref{thm:powmul}]
+Let $z \in F$. By density of $F_1$, choose $a_n \in F_1$ with
+$d(a_n, z) < (n + 1)^{-1}$ for each $n \ge 0$. Since $F_1$ is perfect of characteristic $p$,
+choose $b_n \in F_1$ with $b_n^p = a_n$. Translation invariance, the identity
+$d(x^p, 0) = d(x, 0)^p$, and additivity of Frobenius give
+
+\begin{align*}
+d(b_j, b_k)^p &= d(b_j - b_k, 0)^p = d\bigl((b_j - b_k)^p, 0\bigr) = d(a_j - a_k, 0) \\
+  &= d(a_j, a_k) \le d(a_j, z) + d(a_k, z) < \frac{1}{j + 1} + \frac{1}{k + 1}.
+\end{align*}
+
+Thus $(b_n)$ is Cauchy in $(F, d)$ and converges to some $y \in F$. By continuity of
+multiplication, $b_n^p \to y^p$; since $b_n^p = a_n \to z$ and $(F, d)$ is Hausdorff,
+$y^p = z$. Hence the Frobenius endomorphism of $F$ is bijective, so $F$ is perfect.
+\end{proof}
+\section{Formalization and Concluding Remarks}\label{sec:formal}
+
+\subsection{Lean 4 formalization summary}
+
+All definitions, intermediate lemmas, and main theorems of Sections~1--4 are formally verified end-to-end in Lean~4 in \texttt{Mathoverflow389220.lean} ($3{,}922$ lines, namespace \leandecl{Mathoverflow389220}) over ten selective Mathlib modules, with zero \texttt{sorry}, zero custom axioms, zero computational reflection, and zero heartbeat overrides. The spectral norm extension~\cite[Theorem~3.2.4/2]{BGR84} is invoked through Mathlib's \texttt{spectralNorm.\allowbreak nontriviallyNormedField} and \texttt{isNonarchimedean\_\allowbreak spectralNorm} on the algebraic closure of the complete discrete Hahn-series field over the fraction field of countably infinite-variable polynomials over $\mathbb{Z} / p \mathbb{Z}$, and the resulting counterexample field $F_p$ is lifted isometrically to every type universe \texttt{Type u}. All five exported theorems are checked against a $79$-line pure-Mathlib \texttt{Challenge.lean} specification and depend solely on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; see Table~\ref{tab:lean-map}.
+
+\begin{table}[ht]
+\centering
+\caption{Correspondence between paper items and Lean~4 declarations in \texttt{Mathoverflow389220.lean}.}\label{tab:lean-map}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}@{}}
+\toprule
+Paper item & Lean~4 declaration & Line \\
+\midrule
+Lemma~\ref{lem:subdist}, Prop.~\ref{prop:wfield} & \leandecl{subDist}, \leandecl{WData}, \leandecl{wField\_\allowbreak isSepClosed} & \texttt{\#L670}, \texttt{\#L1030}, \texttt{\#L1488} \\
+Lemmas~\ref{lem:trans} and~\ref{lem:unit-dist} & \leandecl{polySubalg\_\allowbreak transcendental}, \leandecl{subDist\_\allowbreak elemU} & \texttt{\#L2014}, \texttt{\#L2815} \\
+Lemmas~\ref{lem:zm-mem} and~\ref{lem:zm-indep} & \leandecl{pWData}, \leandecl{zElem}, \leandecl{zElem\_\allowbreak pIndep}, \leandecl{zElem\_\allowbreak no\_\allowbreak pth\_\allowbreak root} & \texttt{\#L3006}, \texttt{\#L3179}, \texttt{\#L3183}, \texttt{\#L3418} \\
+Theorem~\ref{thm:main-counterexample} & \leandecl{Mathoverflow389220.\allowbreak exists\_\allowbreak polish\_\allowbreak normed\_\allowbreak counterexample} & \texttt{\#L3747} \\
+Problem statement & \leandecl{Mathoverflow389220.\allowbreak mathoverflow\_\allowbreak 389220} & \texttt{\#L3840} \\
+Corollary~\ref{cor:mo389220} & \leandecl{Mathoverflow389220.\allowbreak not\_\allowbreak mathoverflow\_\allowbreak 389220} & \texttt{\#L3846} \\
+Theorem~\ref{thm:krull} & \leandecl{Mathoverflow389220.\allowbreak isAlgClosed\_\allowbreak of\_\allowbreak dense\_\allowbreak krullValuation} & \texttt{\#L3858} \\
+Theorem~\ref{thm:powmul} & \leandecl{Mathoverflow389220.\allowbreak perfectField\_\allowbreak of\_\allowbreak dense\_\allowbreak powMulNorm} & \texttt{\#L3872} \\
+Theorem~\ref{thm:charzero} & \leandecl{Mathoverflow389220.\allowbreak weightedSubfield\_\allowbreak isAlgClosed\_\allowbreak of\_\allowbreak charZero} & \texttt{\#L3887} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Open problem in characteristic zero}
+
+Our counterexamples $F_p$ exist in every prime characteristic $p > 0$ and are always separably closed, while Theorem~\ref{thm:charzero} shows that the same weighted subfield-distance construction cannot produce a counterexample in characteristic zero (either in equal characteristic zero or in mixed characteristic $(0, p)$). It therefore remains open whether every complete translation-invariant metric (or Polish, or complete submultiplicatively normed) topological field $F$ of characteristic zero containing a topologically dense algebraically closed subfield $F_1$ must be algebraically closed.
+
+\begin{thebibliography}{Mut68b}
+
+\bibitem[BGR84]{BGR84}
+S.~Bosch, U.~G\"untzer, and R.~Remmert, \emph{Non-Archimedean Analysis: A Systematic Approach to Rigid Analytic Geometry}, Grundlehren Math.\ Wiss., vol.~261, Springer-Verlag, Berlin, 1984, doi:10.1007/978-3-642-52229-1.
+
+\bibitem[Edg16]{Edg16}
+G.~Edgar, answer to \emph{Is every Polish ring topology on $\mathbb{C}$ defined by an absolute value?}, MathOverflow Question~238809, May~2016, \url{https://mathoverflow.net/questions/238809}.
+
+\bibitem[Edg21]{Edg21}
+G.~Edgar, \emph{Metric completion of an algebraically closed field is algebraically closed?}, MathOverflow Question~389220, April~3, 2021 (edited April~5, 2021), with comments by U.~Bader and L.~Moret-Bailly, \url{https://mathoverflow.net/questions/389220}.
+
+\bibitem[Ked18]{Ked18}
+K.~S.~Kedlaya, \emph{On commutative nonarchimedean Banach fields}, Doc.\ Math.\ \textbf{23} (2018), 171--188, doi:10.4171/dm/616 (arXiv:1602.09004).
+
+\bibitem[Kur13]{Kur13}
+J.~K\"ursch\'ak, \emph{\"Uber Limesbildung und allgemeine K\"orpertheorie}, J.~Reine Angew.\ Math.\ \textbf{142} (1913), 211--253, doi:10.1515/crll.1913.142.211.
+
+\bibitem[Mut68a]{Mut68a}
+A.~F.~Mutylin, \emph{An example of a nontrivial topologization of the field of rational numbers. Complete locally bounded fields}, Izv.\ Akad.\ Nauk SSSR Ser.\ Mat.\ \textbf{30} (1966), 873--890; English transl., Amer.\ Math.\ Soc.\ Transl.\ Ser.~2 \textbf{73} (1968), 159--179, doi:10.1090/trans2/073/08.
+
+\bibitem[Mut68b]{Mut68b}
+A.~F.~Mutylin, \emph{Connected, complete, locally bounded fields. Complete not locally bounded fields}, Mat.\ Sb.\ (N.S.) \textbf{76 (118)} (1968), 454--472; English transl., Math.\ USSR-Sb.\ \textbf{5} (1968), no.~3, 433--449, doi:10.1070/SM1968v005n03ABEH003626.
+
+\bibitem[Ost17]{Ost17}
+A.~Ostrowski, \emph{\"Uber sogenannte perfekte K\"orper}, J.~Reine Angew.\ Math.\ \textbf{147} (1917), 191--204, doi:10.1515/\allowbreak crll.1917.147.191.
+
+\bibitem[PZ78]{PZ78}
+A.~Prestel and M.~Ziegler, \emph{Model theoretic methods in the theory of topological fields}, J.~Reine Angew.\ Math.\ \textbf{299/300} (1978), 318--341, doi:10.1515/crll.\allowbreak 1978.299-300.318.
+
+\bibitem[War89]{War89}
+S.~Warner, \emph{Topological Fields}, North-Holland Math.\ Stud., vol.~157, North-Holland, Amsterdam, 1989, doi:10.1016/S0304-0208(08)X7015-X.
+
+\end{thebibliography}
+
+\end{document}
